@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mundo de las Máquinas</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+
+    <style>
+        /* Custom styles and animations */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff; /* sky-50 */
+        }
+
+        /* Basic animation for the mascot */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating-robot {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animations for welcome page */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+        .animate-spin-slower { animation: spin-slow 30s linear infinite reverse; }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.8; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        .sparkle { animation: sparkle 2s ease-in-out infinite; }
+
+
+        /* Class to hide sections */
+        .hidden {
+            display: none;
+        }
+
+        /* Custom button styles */
+        .btn {
+            @apply px-6 py-3 font-bold text-white rounded-xl shadow-lg transition-transform transform hover:scale-105 focus:outline-none focus:ring-4;
+        }
+        .btn-blue { @apply bg-blue-500 hover:bg-blue-600 focus:ring-blue-300; }
+        .btn-green { @apply bg-green-500 hover:bg-green-600 focus:ring-green-300; }
+        .btn-orange { @apply bg-orange-500 hover:bg-orange-600 focus:ring-orange-300; }
+        .btn-disabled { @apply bg-gray-400 cursor-not-allowed shadow-inner; }
+
+        /* Styles for quiz answer options */
+        .option-btn {
+            @apply w-full text-left p-4 my-2 border-2 border-gray-300 rounded-lg transition-all duration-300;
+        }
+        .option-btn:hover { @apply bg-yellow-100 border-yellow-400; }
+        .option-btn.correct { @apply bg-green-200 border-green-500 text-green-800 font-bold; }
+        .option-btn.incorrect { @apply bg-red-200 border-red-500 text-red-800 font-bold; }
+        .option-btn.disabled { @apply pointer-events-none opacity-70; }
+
+        /* Drag and Drop styles */
+        .draggable { cursor: grab; }
+        .dragging { opacity: 0.5; cursor: grabbing; }
+        .drop-zone { @apply border-4 border-dashed border-gray-300 rounded-lg transition-colors; }
+        
+        /* New intuitive styles for drag-and-drop */
+        .drop-zone.valid-hover {
+            @apply border-green-500 bg-green-100 border-solid;
+        }
+        @keyframes shake {
+          10%, 90% { transform: translate3d(-1px, 0, 0); }
+          20%, 80% { transform: translate3d(2px, 0, 0); }
+          30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+          40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .shake-animation {
+            animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+
+        /* Attractive Backgrounds for Study Pages */
+        .bg-study {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(rgba(135, 206, 235, 0.1) .1em, transparent .1em),
+                linear-gradient(90deg, rgba(135, 206, 235, 0.1) .1em, transparent .1em);
+            background-size: 2em 2em;
+        }
+
+        /* Styles for interactive images on Page 3 */
+        .interactive-image-container {
+            position: relative;
+            cursor: pointer;
+        }
+        .clickable-area {
+            position: absolute;
+            transition: all 0.2s ease-in-out;
+            border: 4px solid transparent;
+            border-radius: 12px;
+            box-sizing: border-box;
+        }
+        .clickable-area:hover {
+            background-color: rgba(253, 224, 71, 0.4); /* yellow-300 with opacity */
+        }
+        .clickable-area.highlighted {
+            background-color: rgba(59, 130, 246, 0.3); /* blue-500 with opacity */
+            border-color: #2563eb; /* blue-600 */
+        }
+
+
+        /* Animations for Simple Machines */
+        @keyframes seesaw {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+        .animate-seesaw { animation: seesaw 2s ease-in-out infinite; }
+
+        @keyframes pulley-lift {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-pulley-lift { animation: pulley-lift 2s ease-in-out infinite; }
+
+        @keyframes spin-wheel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-wheel { animation: spin-wheel 3s linear infinite; }
+
+        @keyframes slide-down {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 15px); }
+        }
+        .animate-slide-down { animation: slide-down 2s ease-in-out infinite alternate; }
+
+        @keyframes wedge-split {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        .animate-wedge-split-right { animation: wedge-split 1.5s ease-in-out infinite; }
+        .animate-wedge-split-left { animation: wedge-split 1.5s ease-in-out infinite reverse; }
+
+        @keyframes screw-in {
+            from { transform: translateY(-5px) rotate(0deg); }
+            to { transform: translateY(5px) rotate(360deg); }
+        }
+        .animate-screw-in { animation: screw-in 2s linear infinite; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 bg-sky-100">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-8 overflow-hidden">
+
+        <!-- ====================================================== -->
+        <!-- Welcome Page -->
+        <!-- ====================================================== -->
+        <div id="page-welcome" class="text-center relative overflow-hidden rounded-lg bg-sky-50 p-8">
+            <!-- Decorative SVGs -->
+            <svg class="absolute top-0 left-0 w-32 h-32 text-yellow-300 opacity-50 -translate-x-1/4 -translate-y-1/4 sparkle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.25a.75.75 0 01.75.75v3.046a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM19.5 4.5a.75.75 0 01.53 1.28l-2.162 2.162a.75.75 0 01-1.06-1.06L18.22 5.03a.75.75 0 011.28-.53zM4.5 19.5a.75.75 0 01-1.28.53l-2.162-2.162a.75.75 0 011.06-1.06L3.97 18.22a.75.75 0 01.53 1.28zM21.75 12a.75.75 0 01-.75.75h-3.046a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM4.5 12a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5H3.75a.75.75 0 01.75.75zM12 18.75a.75.75 0 01.75.75v3.046a.75.75 0 01-1.5 0V19.5a.75.75 0 01.75-.75zM5.03 5.78a.75.75 0 011.06-1.06L8.25 6.882a.75.75 0 01-1.06 1.06L5.03 5.78zM18.22 18.97a.75.75 0 011.06-1.06l2.162 2.162a.75.75 0 01-1.06 1.06l-2.162-2.162z"/></svg>
+            <svg class="absolute bottom-0 right-0 w-48 h-48 text-blue-300 opacity-30 translate-x-1/4 translate-y-1/4 animate-spin-slower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+
+            <h1 class="text-4xl md:text-5xl font-black text-blue-600 mb-2 relative">¡El Mundo de las Máquinas!</h1>
+            
+            <div class="flex justify-center items-center my-4">
+                 <!-- New Maquin-Bot Image -->
+                <img src="https://i.etsystatic.com/40718390/r/il/110d95/6466759939/il_fullxfull.6466759939_8y30.jpg" alt="Maquin-Bot" class="w-48 h-48 object-contain floating-robot z-10">
+            </div>
+
+            <p class="text-xl text-gray-700 mb-8 relative">Hola, soy Maquin-Bot. ¡Completa la lección para desbloquear la evaluación!</p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <button onclick="showPage('page-study-1')" class="btn btn-blue text-2xl">🚀 Empezar a Aprender</button>
+                <button id="welcome-eval-btn" onclick="showPage('page-eval-register')" class="btn btn-disabled text-2xl flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" /></svg>
+                    <span>Evaluación</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Study Zone: Page 1 - What are machines? -->
+        <!-- ====================================================== -->
+        <div id="page-study-1" class="hidden bg-study p-6 rounded-lg">
+            <h2 class="text-3xl md:text-4xl font-black text-orange-500 mb-4">¡Las máquinas nos ayudan!</h2>
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <div class="md:w-2/3 text-lg text-gray-700 space-y-4">
+                    <p>Una <strong>máquina</strong> es cualquier objeto que creamos para hacer un trabajo de forma más <strong>fácil</strong>, más <strong>rápida</strong> o usando <strong>menos fuerza</strong>.</p>
+                    <p>¡Están por todas partes! Desde un simple exprimidor de jugo hasta un cohete espacial. Nos ayudan a levantar cosas pesadas, a movernos de un lugar a otro y a construir cosas asombrosas.</p>
+                </div>
+                <!-- Image Illustration -->
+                <div class="md:w-1/3">
+                    <img src="https://img4.dhresource.com/webp/m/0x0/f3/albu/ry/z/16/ad663643-c8a5-4441-af5c-81f75d5a60b9.jpg" alt="Ejemplos de Máquinas Simples" class="rounded-lg shadow-md w-full h-auto">
+                    <p class="text-center text-sm text-gray-500 italic mt-2">Ejemplos de diferentes máquinas que nos ayudan.</p>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-end">
+                <button onclick="showPage('page-study-2')" class="btn btn-blue">Siguiente &rarr;</button>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Study Zone: Page 2 - Simple Machines -->
+        <!-- ====================================================== -->
+        <div id="page-study-2" class="hidden bg-study p-6 rounded-lg">
+            <h2 class="text-3xl md:text-4xl font-black text-orange-500 mb-6">¡Las 6 Súper Simples!</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Palanca -->
+                <div class="bg-blue-50 p-4 rounded-lg shadow-md text-center">
+                    <h3 class="font-bold text-xl text-blue-700">Palanca</h3>
+                    <div class="h-24 flex items-center justify-center">
+                        <img src="https://www.jugueteros.com.pe/wp-content/uploads/1064-Sube-y-Baja-Giratorio.jpg" alt="Sube y baja" class="h-full w-auto object-contain rounded-md">
+                    </div>
+                    <p class="text-xs mt-2"><strong>Ejemplo:</strong> Un sube y baja.</p>
+                </div>
+                <!-- Polea -->
+                <div class="bg-green-50 p-4 rounded-lg shadow-md text-center">
+                    <h3 class="font-bold text-xl text-green-700">Polea</h3>
+                    <div class="h-24 flex items-center justify-center">
+                         <img src="https://img.freepik.com/vector-gratis/experimento-cientifico-polea-fija_1308-105205.jpg" alt="Polea" class="h-full w-auto object-contain rounded-md">
+                    </div>
+                    <p class="text-xs mt-2"><strong>Ejemplo:</strong> Levantar un peso.</p>
+                </div>
+                <!-- Rueda y Eje -->
+                <div class="bg-yellow-50 p-4 rounded-lg shadow-md text-center">
+                    <h3 class="font-bold text-xl text-yellow-700">Rueda y Eje</h3>
+                    <div class="h-24 flex items-center justify-center">
+                        <img src="https://i.pinimg.com/736x/b1/3f/36/b13f364d689aba78d41663e4e890627c.jpg" alt="Rueda y eje" class="h-full w-auto object-contain rounded-md">
+                    </div>
+                    <p class="text-xs mt-2"><strong>Ejemplo:</strong> rueda de la fortuna.</p>
+                </div>
+                <!-- Plano Inclinado -->
+                <div class="bg-red-50 p-4 rounded-lg shadow-md text-center">
+                    <h3 class="font-bold text-xl text-red-700">Plano Inclinado</h3>
+                    <div class="h-24 flex items-center justify-center">
+                         <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOdIrlYbfIRZj6hy9a6VUFVQVrnGNRNVCb4w&s" alt="Plano inclinado" class="h-full w-auto object-contain rounded-md">
+                    </div>
+                    <p class="text-xs mt-2"><strong>Ejemplo:</strong> Una rampa.</p>
+                </div>
+                <!-- Cuña -->
+                <div class="bg-purple-50 p-4 rounded-lg shadow-md text-center">
+                    <h3 class="font-bold text-xl text-purple-700">Cuña</h3>
+                    <div class="h-24 flex items-center justify-center">
+                         <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi2Db50kHq2cbrCeIgTRVInPM5xr5djLbwCW8PNgU2o432KCrV6bSvsmHSkIL0MMQ-zGopLG8z3i47qoPz_ZE5zQ7wjUKWDsxRq3hXs2SdELeCF3hWWJmcWPQvYoxdsJXF4SP8eSwrRILI/s1600/wedge_01.JPG" alt="Cuña" class="h-full w-auto object-contain rounded-md">
+                    </div>
+                    <p class="text-xs mt-2"><strong>Ejemplo:</strong> Separar madera.</p>
+                </div>
+                <!-- Tornillo -->
+                <div class="bg-indigo-50 p-4 rounded-lg shadow-md text-center">
+                    <h3 class="font-bold text-xl text-indigo-700">Tornillo</h3>
+                    <div class="h-24 flex items-center justify-center">
+                        <img src="https://tecnofijaciones.com/wp-content/uploads/2021/07/Tornillo-K-Lath-punta-aguja-carrusel-270x300.jpg" alt="Tornillo" class="h-full w-auto object-contain rounded-md">
+                    </div>
+                    <p class="text-xs mt-2"><strong>Ejemplo:</strong> Unir cosas.</p>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-between">
+                <button onclick="showPage('page-study-1')" class="btn btn-orange">&larr; Anterior</button>
+                <button onclick="showPage('page-study-3')" class="btn btn-blue">Siguiente &rarr;</button>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Study Zone: Page 3 - Compound Machines -->
+        <!-- ====================================================== -->
+        <div id="page-study-3" class="hidden bg-study p-6 rounded-lg">
+            <h2 class="text-3xl md:text-4xl font-black text-orange-500 mb-4">¡Uniendo Fuerzas!</h2>
+            <p class="text-lg text-gray-700 mb-6">Una <strong>máquina compuesta</strong> es como un equipo de superhéroes: ¡es la unión de dos o más máquinas simples que trabajan juntas! Haz clic en las partes de abajo para verlas en acción.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Bicicleta -->
+                <div class="text-center">
+                    <h3 class="font-bold text-2xl mb-2">La Bicicleta</h3>
+                    <div class="interactive-image-container w-full max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg">
+                        <img src="https://www.mat.ucm.es/cosasmdg/cdsmdg/modelizaciones/proyectos/proyecto8/images/bicicleta1.jpg" alt="Bicicleta" class="w-full h-auto">
+                        <!-- Clickable area for Levers (brakes) -->
+                        <div class="clickable-area" style="top: 25%; left: 68%; width: 20%; height: 25%;" onclick="highlightPart(this, 'bike-info', 'levers')"></div>
+                        <!-- Clickable area for Wheel & Axle (pedals and wheels) -->
+                        <div class="clickable-area" style="top: 55%; left: 40%; width: 35%; height: 35%;" onclick="highlightPart(this, 'bike-info', 'wheels')"></div>
+                    </div>
+                    <div id="bike-info" class="mt-2 h-10 text-lg font-bold text-blue-700"></div>
+                </div>
+                <!-- Tijeras -->
+                <div class="text-center">
+                    <h3 class="font-bold text-2xl mb-2">Las Tijeras</h3>
+                    <div class="interactive-image-container w-full max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg">
+                        <img src="https://cdn.computerhoy.com/sites/navi.axelspringer.es/public/media/image/2023/12/edad-te-enteraste-sirven-realmente-dientes-tijeras-cocina-3242268.jpg?tf=3840x" alt="Tijeras" class="w-full h-auto">
+                        <!-- Clickable area for Levers (handles) -->
+                        <div class="clickable-area" style="top: 20%; left: 5%; width: 45%; height: 60%;" onclick="highlightPart(this, 'scissors-info', 'levers')"></div>
+                        <!-- Clickable area for Wedges (blades) -->
+                        <div class="clickable-area" style="top: 20%; left: 55%; width: 40%; height: 60%;" onclick="highlightPart(this, 'scissors-info', 'wedges')"></div>
+                    </div>
+                    <div id="scissors-info" class="mt-2 h-10 text-lg font-bold text-blue-700"></div>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-between">
+                <button onclick="showPage('page-study-2')" class="btn btn-orange">&larr; Anterior</button>
+                <button onclick="showPage('page-study-4')" class="btn btn-blue">Siguiente &rarr;</button>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Study Zone: Page 4 - Game -->
+        <!-- ====================================================== -->
+        <div id="page-study-4" class="hidden bg-study p-6 rounded-lg">
+            <h2 class="text-3xl md:text-4xl font-black text-orange-500 mb-2">¡Construye una Grúa!</h2>
+            <p class="text-lg text-gray-700 mb-6">Lee las pistas y arrastra la máquina simple correcta a su lugar para armar la grúa.</p>
+            <div class="flex flex-col md:flex-row gap-6 items-start">
+                <!-- Draggable parts -->
+                <div class="w-full md:w-1/4 bg-gray-100 p-4 rounded-lg shadow-inner">
+                    <h3 class="font-bold mb-4">Piezas Disponibles:</h3>
+                    <div class="space-y-4">
+                        <div id="drag-lever" class="draggable bg-yellow-400 p-3 rounded text-center font-bold shadow-md cursor-grab border-2 border-yellow-500" draggable="true" data-part="lever">Brazo (Palanca)</div>
+                        <div id="drag-pulley" class="draggable bg-gray-400 p-3 rounded-full text-center font-bold text-sm text-white shadow-md cursor-grab border-2 border-gray-500" draggable="true" data-part="pulley">Polea</div>
+                        <div id="drag-screw" class="draggable bg-blue-400 p-3 rounded text-center font-bold shadow-md cursor-grab border-2 border-blue-500" draggable="true" data-part="screw">Tornillo</div>
+                    </div>
+                </div>
+                <!-- Drop zones -->
+                <div class="w-full md:w-3/4">
+                    <div id="crane-container" class="relative w-full h-64 bg-sky-200 border-4 border-gray-700 rounded-lg overflow-hidden">
+                        <!-- SVG for crane environment -->
+                        <svg class="absolute top-0 left-0 w-full h-full pointer-events-none" viewBox="0 0 200 100">
+                           <!-- Ground -->
+                           <rect x="0" y="85" width="200" height="15" fill="#a37c58"></rect>
+                           <!-- Crane Base -->
+                           <path d="M 10 85 L 70 85 L 60 70 L 20 70 Z" fill="#4a5568"/>
+                           <rect x="35" y="60" width="10" height="10" fill="#718096" />
+                           <path d="M 40 60 L 50 30 L 45 30 L 40 60 Z" fill="#718096" />
+                           
+                           <!-- Block to lift -->
+                           <g id="lift-block" class="transition-transform duration-1000">
+                               <rect x="160" y="80" width="20" height="10" fill="#d69e2e"/>
+                               <rect x="162" y="78" width="16" height="2" fill="#b7791f"/>
+                           </g>
+                           <!-- Hook line, initially hidden -->
+                           <path id="hook-line" d="M 170 28 V 78" stroke="#4a5568" stroke-width="1.5" class="transition-opacity duration-500" opacity="0"></path>
+                        </svg>
+                        
+                        <!-- Drop Zones with TEXT hints -->
+                        <div id="drop-zone-lever" class="drop-zone absolute flex items-center justify-center p-2 text-center" data-accepts="lever" style="top: 25%; left: 30%; width: 50%; height: 20%;">
+                            <span class="text-gray-600 font-semibold text-sm italic">Pista: Aquí va la pieza larga que se usa para levantar.</span>
+                        </div>
+                        <div id="drop-zone-pulley" class="drop-zone absolute flex items-center justify-center p-2 text-center rounded-full" data-accepts="pulley" style="top: 15%; left: 78%; width: 14%; height: 25%;">
+                             <span class="text-gray-600 font-semibold text-xs italic">Pista: Aquí va la rueda que guía la cuerda.</span>
+                        </div>
+                        
+                        <!-- Placed parts (initially hidden) -->
+                        <div id="placed-lever" class="hidden absolute" style="top: 25%; left: 30%; width: 50%; height: 20%;">
+                            <div class="w-full h-1/2 bg-yellow-400 rounded transform -rotate-12 shadow-lg border-2 border-yellow-600"></div>
+                        </div>
+                        <div id="placed-pulley" class="hidden absolute rounded-full flex items-center justify-center" style="top: 15%; left: 78%; width: 14%; height: 25%;">
+                            <div class="w-full h-full bg-gray-500 rounded-full shadow-lg border-2 border-gray-700">
+                                <div class="w-2/3 h-2/3 bg-gray-300 rounded-full m-auto mt-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                     <p id="game-feedback" class="text-center font-bold text-xl mt-4 h-8"></p>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-between">
+                <button onclick="showPage('page-study-3')" class="btn btn-orange">&larr; Anterior</button>
+                <button onclick="completeStudy()" class="btn btn-green">¡Terminé de Aprender! &rarr;</button>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Evaluation: Registration -->
+        <!-- ====================================================== -->
+        <div id="page-eval-register" class="hidden">
+             <h2 class="text-3xl md:text-4xl font-black text-green-600 mb-4">¡Hora de la Evaluación!</h2>
+             <p class="text-lg text-gray-700 mb-6">Por favor, escribe tus datos para comenzar. ¡Solo tienes un intento!</p>
+             <form id="register-form" class="space-y-4 max-w-md mx-auto">
+                <div>
+                    <label for="studentName" class="font-bold text-gray-600">Nombre Completo:</label>
+                    <input type="text" id="studentName" class="w-full p-2 border border-gray-300 rounded-md mt-1" required>
+                </div>
+                 <div>
+                    <label for="studentCourse" class="font-bold text-gray-600">Curso:</label>
+                    <input type="text" id="studentCourse" class="w-full p-2 border border-gray-300 rounded-md mt-1" required>
+                </div>
+                <div>
+                    <label for="studentId" class="font-bold text-gray-600">Documento de Identidad:</label>
+                    <input type="text" id="studentId" class="w-full p-2 border border-gray-300 rounded-md mt-1" required>
+                </div>
+                <button type="submit" class="btn btn-green w-full text-xl mt-4">Comenzar Evaluación</button>
+             </form>
+             <div class="text-center mt-6">
+                 <button onclick="showPage('page-welcome')" class="text-blue-500 hover:underline">&larr; Volver al inicio</button>
+             </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Evaluation: Quiz -->
+        <!-- ====================================================== -->
+        <div id="page-eval-quiz" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-black text-green-600">Pregunta <span id="question-number">1</span> de 10</h2>
+                <div class="font-bold text-lg">Puntaje: <span id="score-display">0</span></div>
+            </div>
+            <div id="quiz-content" class="bg-gray-50 p-6 rounded-lg">
+                <div id="question-image-container" class="w-full h-32 md:h-40 mb-4 flex justify-center items-center"></div>
+                <p id="question-text" class="text-xl font-bold mb-4 text-center">...</p>
+                <div id="answer-options" class="flex flex-col"></div>
+                <div id="feedback-area" class="mt-4 h-16">
+                    <p id="feedback-text" class="text-lg font-bold"></p>
+                </div>
+            </div>
+            <div class="mt-6 text-right">
+                <button id="next-question-btn" class="btn btn-blue hidden">Siguiente Pregunta &rarr;</button>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- Evaluation: Results -->
+        <!-- ====================================================== -->
+        <div id="page-eval-results" class="hidden text-center">
+            <h2 class="text-3xl md:text-4xl font-black text-green-600 mb-4">¡Resultados Finales!</h2>
+            <p id="results-congrats" class="text-2xl font-bold mb-4"></p>
+            <p class="text-5xl font-black bg-yellow-200 text-yellow-800 rounded-full w-40 h-40 flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <span id="final-score"></span>/10
+            </p>
+            <p id="results-message" class="text-xl text-gray-700 mb-8"></p>
+            <button onclick="showPage('page-welcome')" class="btn btn-orange text-2xl">Volver al Inicio</button>
+        </div>
+        
+        <!-- ====================================================== -->
+        <!-- Evaluation: Already Completed -->
+        <!-- ====================================================== -->
+        <div id="page-eval-completed" class="hidden text-center">
+             <h2 class="text-3xl md:text-4xl font-black text-blue-600 mb-4">¡Ya participaste!</h2>
+             <svg class="w-32 h-32 mx-auto text-green-500 mb-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+             <p id="completed-message" class="text-xl text-gray-700 mb-8"></p>
+             <button onclick="showPage('page-welcome')" class="btn btn-orange text-2xl">Volver al Inicio</button>
+        </div>
+
+
+    </div>
+
+    <script>
+        // ======================================================
+        // APP SCRIPT FOR GOOGLE SHEETS
+        // ======================================================
+        /*
+        
+        // 1. Create a new Google Sheet.
+        // 2. Name the first sheet "Respuestas".
+        // 3. Add headers in the first row: Timestamp, Nombre, Curso, Documento, Puntaje.
+        // 4. Go to Extensions > Apps Script.
+        // 5. Paste this code and save.
+        
+        const sheetName = "Respuestas";
+        const scriptProp = PropertiesService.getScriptProperties();
+
+        function doPost(e) {
+          const lock = LockService.getScriptLock();
+          lock.tryLock(10000);
+
+          try {
+            const doc = SpreadsheetApp.openById(scriptProp.getProperty("key"));
+            const sheet = doc.getSheetByName(sheetName);
+
+            const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+            const nextRow = sheet.getLastRow() + 1;
+
+            const newRow = headers.map(function(header) {
+              return header === "Timestamp" ? new Date() : e.parameter[header];
+            });
+
+            sheet.getRange(nextRow, 1, 1, newRow.length).setValues([newRow]);
+
+            return ContentService
+              .createTextOutput(JSON.stringify({ "result": "success", "row": nextRow }))
+              .setMimeType(ContentService.MimeType.JSON);
+          } catch (e) {
+            return ContentService
+              .createTextOutput(JSON.stringify({ "result": "error", "error": e }))
+              .setMimeType(ContentService.MimeType.JSON);
+          } finally {
+            lock.releaseLock();
+          }
+        }
+
+        function setup() {
+          const doc = SpreadsheetApp.getActiveSpreadsheet();
+          scriptProp.setProperty("key", doc.getId());
+        }
+
+        // 6. Click "Deploy" > "New deployment".
+        // 7. Select Type "Web app".
+        // 8. In "Who has access", select "Anyone".
+        // 9. Deploy and copy the Web App URL.
+        // 10. Paste the URL into the `googleSheetURL` variable below.
+        
+        */
+
+
+        // ======================================================
+        // App State and Configuration
+        // ======================================================
+        
+        // !!! IMPORTANT !!!
+        // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+        const googleSheetURL = 'URL_AQUI';
+
+        const appState = {
+            currentPage: 'page-welcome',
+            studentInfo: {
+                name: '',
+                course: '',
+                id: ''
+            },
+            quiz: {
+                currentQuestionIndex: 0,
+                score: 0,
+                questions: [],
+            },
+            game: {
+                leverDropped: false,
+                pulleyDropped: false,
+                draggedPart: null,
+            },
+            studyCompleted: false
+        };
+
+        const quizQuestions = [
+            {
+                question: "¿Qué es una máquina?",
+                image: `<svg viewBox="0 0 100 50"><rect x="5" y="40" width="90" height="5" fill="#a37c58"/><path d="M 45 30 L 55 30 L 50 40 Z" fill="#9ca3af"/><rect x="20" y="25" width="60" height="5" rx="2" fill="#6b7280"/><rect x="70" y="15" width="10" height="10" fill="#f59e0b"/><text x="50" y="15" font-size="12" text-anchor="middle" fill="#374151">?</text></svg>`,
+                options: ["Un juguete con luces", "Un objeto que ayuda a hacer el trabajo más fácil", "Un tipo de comida", "Un animal"],
+                correct: 1,
+                explanation: "Las máquinas nos ayudan a usar menos fuerza o a trabajar más rápido."
+            },
+            {
+                question: "Un sube y baja es un ejemplo de...",
+                image: `<svg viewBox="0 0 100 50"><g style="transform-origin: 50px 35px;"><rect x="10" y="30" width="80" height="10" rx="2" fill="#3b82f6"/></g><path d="M 45 40 L 55 40 L 50 48 Z" fill="#60a5fa"/></svg>`,
+                options: ["Polea", "Tornillo", "Palanca", "Rueda"],
+                correct: 2,
+                explanation: "Usa un punto de apoyo para levantar un peso, ¡eso es una palanca!"
+            },
+            {
+                question: "¿Cuál de estas NO es una máquina simple?",
+                image: `<svg viewBox="0 0 100 60"><g transform="scale(0.5) translate(-20 -10)"><circle cx="80" cy="100" r="30" stroke="#555" stroke-width="4" fill="none"/><circle cx="220" cy="100" r="30" stroke="#555" stroke-width="4" fill="none"/><path d="M80 100 L150 100 L220 30" fill="none" stroke="#333" stroke-width="4"/></g><text x="80" y="45" font-size="40" text-anchor="middle" fill="#ef4444">?</text></svg>`,
+                options: ["Cuña", "Bicicleta", "Polea", "Plano inclinado"],
+                correct: 1,
+                explanation: "Una bicicleta está hecha de muchas máquinas simples, por lo que es una máquina compuesta."
+            },
+            {
+                question: "Para subir una caja pesada a un camión, ¿qué máquina simple usarías?",
+                image: `<svg viewBox="0 0 100 50"><rect x="50" y="10" width="50" height="30" fill="#9ca3af"/><path d="M 10 40 L 50 40 L 50 10 Z" fill="#d1d5db"/><rect x="30" y="5" width="10" height="10" fill="#a37c58"/></svg>`,
+                options: ["Un plano inclinado (rampa)", "Un tornillo", "Una cuña", "Una polea"],
+                correct: 0,
+                explanation: "Una rampa hace que sea mucho más fácil subir objetos pesados."
+            },
+            {
+                question: "¿Qué dos máquinas simples encuentras en unas tijeras?",
+                image: `<svg viewBox="0 0 100 50"><g transform="scale(0.5) translate(50 0)"><path d="M 50,50 A 20,20 0 1 1 50,90 L 100,70 L 200,60 L 200,70 Z" fill="#4caf50"/><path d="M 50,50 A 20,20 0 1 0 50,10 L 100,30 L 200,40 L 200,30 Z" transform="rotate(180 100 50) translate(0 -40)" fill="#4caf50"/><circle cx="100" cy="50" r="5" fill="#333"/></g></svg>`,
+                options: ["Rueda y Polea", "Palanca y Cuña", "Tornillo y Rueda", "Plano inclinado y Palanca"],
+                correct: 1,
+                explanation: "Las hojas son cuñas para cortar, y los mangos actúan como palancas."
+            },
+            {
+                question: "La tapa de una botella funciona como un...",
+                image: `<svg viewBox="0 0 100 50"><rect x="30" y="20" width="40" height="30" fill="#3b82f6" rx="2"/><rect x="25" y="10" width="50" height="10" fill="#9ca3af" rx="2"/><path d="M 30 15 H 70" stroke="white" stroke-width="1.5"/><path d="M 30 12 H 70" stroke="white" stroke-width="1.5"/></svg>`,
+                options: ["Tornillo", "Palanca", "Rueda", "Cuña"],
+                correct: 0,
+                explanation: "La rosca de la tapa es un plano inclinado enrollado, ¡un tornillo!"
+            },
+            {
+                question: "Una máquina compuesta es...",
+                image: `<svg viewBox="0 0 100 50"><g transform="scale(0.3) translate(0 10)"><rect x="10" y="30" width="80" height="10" fill="#3b82f6"/></g><text x="40" y="30" font-size="20">+</text><g transform="scale(0.3) translate(130 10)"><circle cx="50" cy="25" r="20" fill="#f59e0b"/></g><text x="70" y="30" font-size="20">=</text><text x="85" y="35" font-size="30">?</text></svg>`,
+                options: ["Una máquina muy difícil de usar", "Una máquina hecha de metal", "La unión de dos o más máquinas simples", "Una máquina que no usa electricidad"],
+                correct: 2,
+                explanation: "Como una bicicleta, que usa ruedas, palancas y más."
+            },
+            {
+                question: "En una bicicleta, los pedales y las ruedas son un ejemplo de:",
+                image: `<svg viewBox="0 0 100 60"><g transform="scale(0.5) translate(0 10)"><circle cx="80" cy="100" r="30" stroke="#555" stroke-width="4" fill="none"/><circle cx="150" cy="100" r="10" fill="#2196f3"/><rect x="150" y="120" width="10" height="20" rx="3" transform="rotate(45 155 130)" fill="#2196f3"/></g></svg>`,
+                options: ["Poleas", "Cuñas", "Rueda y Eje", "Palancas"],
+                correct: 2,
+                explanation: "Giras los pedales (eje) para que la rueda se mueva."
+            },
+            {
+                question: "Sirve para levantar una bandera en un asta.",
+                image: `<svg viewBox="0 0 100 60"><rect x="48" y="0" width="4" height="60" fill="#9ca3af"/><circle cx="50" cy="5" r="4" stroke="#6b7280" fill="white" stroke-width="1.5"/><path d="M 54 5 L 80 5 V 50" stroke="#374151" stroke-width="2" fill="none"/><path d="M 55 15 L 75 10 L 55 5 Z" fill="#ef4444"/></svg>`,
+                options: ["Una cuña", "Una polea", "Un tornillo", "Una palanca"],
+                correct: 1,
+                explanation: "La polea en la parte superior te permite jalar la cuerda hacia abajo para subir la bandera."
+            },
+             {
+                question: "Si quieres separar un tronco de madera, ¿qué máquina simple es la más útil?",
+                image: `<svg viewBox="0 0 100 50"><path d="M 40 10 L 60 10 L 50 30 Z" fill="#c084fc"/><rect x="10" y="30" width="35" height="15" fill="#a37c58"/><rect x="55" y="30" width="35" height="15" fill="#a37c58"/></svg>`,
+                options: ["Una polea", "Una palanca", "Una cuña", "Una rueda"],
+                correct: 2,
+                explanation: "Una cuña, como la hoja de un hacha, es perfecta para separar cosas."
+            }
+        ];
+        appState.quiz.questions = quizQuestions;
+
+
+        // ======================================================
+        // Sound Effects
+        // ======================================================
+        let soundsReady = false;
+        document.body.addEventListener('click', async () => {
+            if (!soundsReady) {
+                await Tone.start();
+                soundsReady = true;
+            }
+        }, { once: true });
+        
+        const correctSound = new Tone.Synth().toDestination();
+        const incorrectSound = new Tone.Synth().toDestination();
+        const successSound = new Tone.PolySynth(Tone.Synth).toDestination();
+
+        function playCorrectSound() { if (soundsReady) correctSound.triggerAttackRelease("C5", "8n"); }
+        function playIncorrectSound() { if (soundsReady) incorrectSound.triggerAttackRelease("G2", "8n"); }
+        function playSuccessSound() {
+            if (!soundsReady) return;
+            const now = Tone.now();
+            successSound.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+            successSound.triggerAttackRelease(["G4", "B4", "D5"], "8n", now + 0.2);
+        }
+
+        // ======================================================
+        // Navigation & UI Logic
+        // ======================================================
+        function showPage(pageId) {
+            // Security Check: Prevent access to evaluation pages if study is not complete
+            if ((pageId.startsWith('page-eval-')) && pageId !== 'page-eval-completed' && pageId !== 'page-eval-results' && !appState.studyCompleted) {
+                console.warn("Acceso a la evaluación denegado. Se debe completar la lección primero.");
+                // Silently redirect to the welcome page if the study isn't done.
+                showPage('page-welcome');
+                return;
+            }
+
+            document.getElementById(appState.currentPage).classList.add('hidden');
+            document.getElementById(pageId).classList.remove('hidden');
+            appState.currentPage = pageId;
+
+            if (pageId === 'page-welcome') updateWelcomePageUI();
+        }
+
+        function updateWelcomePageUI() {
+            const evalButton = document.getElementById('welcome-eval-btn');
+            if (appState.studyCompleted) {
+                evalButton.classList.remove('btn-disabled');
+                evalButton.classList.add('btn-green');
+                evalButton.disabled = false;
+                evalButton.innerHTML = `✏️ Realizar Evaluación`;
+            } else {
+                evalButton.classList.add('btn-disabled');
+                evalButton.classList.remove('btn-green');
+                evalButton.disabled = true;
+                evalButton.innerHTML = `<svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" /></svg> <span>Evaluación</span>`;
+            }
+        }
+
+        // ======================================================
+        // Study & Evaluation Unlock Logic
+        // ======================================================
+        function completeStudy() {
+            appState.studyCompleted = true;
+            localStorage.setItem('maquinasStudyCompleted', 'true');
+            showPage('page-eval-register');
+        }
+        
+        function saveCompletion(name, score, id) {
+            const data = { name, score };
+            localStorage.setItem(`maquinasEval-${id}`, JSON.stringify(data));
+        }
+
+        // ======================================================
+        // Study Zone Logic
+        // ======================================================
+        
+        function highlightPart(element, infoId, partType) {
+            // Find all clickable areas within the same parent container
+            const container = element.parentElement;
+            const allParts = container.querySelectorAll('.clickable-area');
+            allParts.forEach(p => p.classList.remove('highlighted'));
+            
+            // Highlight the clicked one
+            element.classList.add('highlighted');
+
+            const infoDiv = document.getElementById(infoId);
+            if (partType === 'levers') infoDiv.textContent = 'Esto es una Palanca';
+            if (partType === 'wheels') infoDiv.textContent = 'Esto es una Rueda y Eje';
+            if (partType === 'wedges') infoDiv.textContent = 'Esto es una Cuña';
+        }
+
+        // --- Intuitive Drag and Drop Game Logic ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const gameFeedback = document.getElementById('game-feedback');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                draggable.classList.add('dragging');
+                appState.game.draggedPart = draggable.dataset.part;
+            });
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+                appState.game.draggedPart = null;
+                // Clean up any lingering hover styles
+                dropZones.forEach(z => z.classList.remove('valid-hover'));
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                // Highlight if the dragged part matches the zone
+                if (appState.game.draggedPart === zone.dataset.accepts) {
+                    zone.classList.add('valid-hover');
+                }
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('valid-hover');
+            });
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('valid-hover');
+                
+                const draggedElement = document.querySelector('.dragging');
+                if (!draggedElement) return;
+
+                const draggedPart = draggedElement.dataset.part;
+                const acceptedPart = zone.dataset.accepts;
+
+                if (draggedPart === acceptedPart) {
+                    // Success logic for this drop
+                    if (acceptedPart === 'lever') appState.game.leverDropped = true;
+                    if (acceptedPart === 'pulley') appState.game.pulleyDropped = true;
+
+                    document.getElementById(`placed-${acceptedPart}`).classList.remove('hidden');
+                    draggedElement.style.display = 'none';
+                    zone.style.display = 'none';
+                    checkGameWin();
+
+                } else {
+                    // Failure logic
+                    gameFeedback.textContent = '¡Esa pieza no va ahí!';
+                    gameFeedback.style.color = 'red';
+                    zone.classList.add('shake-animation');
+                    setTimeout(() => {
+                        gameFeedback.textContent = '';
+                        zone.classList.remove('shake-animation');
+                    }, 800);
+                }
+            });
+        });
+
+        function checkGameWin() {
+            if (appState.game.leverDropped && appState.game.pulleyDropped) {
+                gameFeedback.textContent = '¡Excelente! ¡Armaste la grúa!';
+                gameFeedback.style.color = 'green';
+                playSuccessSound();
+                setTimeout(() => {
+                    document.getElementById('hook-line').style.opacity = '1';
+                    document.getElementById('lift-block').style.transform = 'translateY(-45px)';
+                }, 200);
+            }
+        }
+
+        // ======================================================
+        // Evaluation Logic
+        // ======================================================
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('studentName').value.trim();
+            const course = document.getElementById('studentCourse').value.trim();
+            const id = document.getElementById('studentId').value.trim();
+            
+            if (name && course && id) {
+                // Check if this ID has already completed the evaluation
+                const completedData = localStorage.getItem(`maquinasEval-${id}`);
+                if (completedData) {
+                    const data = JSON.parse(completedData);
+                    document.getElementById('completed-message').textContent = `¡Hola ${data.name}! Ya completaste esta evaluación con el documento ${id} y obtuviste un puntaje de ${data.score}/10.`;
+                    showPage('page-eval-completed');
+                } else {
+                    appState.studentInfo = { name, course, id };
+                    startQuiz();
+                }
+            }
+        });
+
+        function startQuiz() {
+            appState.quiz.currentQuestionIndex = 0;
+            appState.quiz.score = 0;
+            document.getElementById('score-display').textContent = 0;
+            loadQuestion();
+            showPage('page-eval-quiz');
+        }
+
+        function loadQuestion() {
+            const questionData = appState.quiz.questions[appState.quiz.currentQuestionIndex];
+            document.getElementById('question-number').textContent = appState.quiz.currentQuestionIndex + 1;
+            document.getElementById('question-image-container').innerHTML = questionData.image || '';
+            document.getElementById('question-text').textContent = questionData.question;
+            
+            const optionsContainer = document.getElementById('answer-options');
+            optionsContainer.innerHTML = '';
+            
+            questionData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.dataset.index = index;
+                button.onclick = selectAnswer;
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('feedback-text').textContent = '';
+            document.getElementById('next-question-btn').classList.add('hidden');
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const questionData = appState.quiz.questions[appState.quiz.currentQuestionIndex];
+            const correctIndex = questionData.correct;
+
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.add('disabled'));
+            const feedbackText = document.getElementById('feedback-text');
+
+            if (selectedIndex === correctIndex) {
+                selectedButton.classList.add('correct');
+                appState.quiz.score++;
+                document.getElementById('score-display').textContent = appState.quiz.score;
+                feedbackText.textContent = '¡Correcto!';
+                feedbackText.style.color = '#16a34a';
+                playCorrectSound();
+            } else {
+                selectedButton.classList.add('incorrect');
+                document.querySelector(`.option-btn[data-index='${correctIndex}']`).classList.add('correct');
+                feedbackText.textContent = `¡Ups! La respuesta es: ${questionData.options[correctIndex]}. ${questionData.explanation}`;
+                feedbackText.style.color = '#dc2626';
+                playIncorrectSound();
+            }
+            document.getElementById('next-question-btn').classList.remove('hidden');
+        }
+
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            appState.quiz.currentQuestionIndex++;
+            if (appState.quiz.currentQuestionIndex < appState.quiz.questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            const { name, id } = appState.studentInfo;
+            const { score } = appState.quiz;
+
+            document.getElementById('results-congrats').textContent = `¡Felicitaciones, ${name}!`;
+            document.getElementById('final-score').textContent = score;
+
+            let message = '';
+            if (score >= 9) message = '¡Eres un genio de las máquinas!';
+            else if (score >= 6) message = '¡Muy bien hecho! Sigue así.';
+            else message = '¡Buen intento! Repasa la zona de estudio para ser un experto.';
+            document.getElementById('results-message').textContent = message;
+
+            showPage('page-eval-results');
+            playSuccessSound();
+            saveCompletion(name, score, id);
+            sendToGoogleSheets();
+        }
+
+        function sendToGoogleSheets() {
+            if (!googleSheetURL || googleSheetURL === 'URL_AQUI') {
+                console.warn("Google Sheet URL not configured.");
+                return;
+            }
+            const formData = new FormData();
+            formData.append('Nombre', appState.studentInfo.name);
+            formData.append('Curso', appState.studentInfo.course);
+            formData.append('Documento', appState.studentInfo.id);
+            formData.append('Puntaje', appState.quiz.score);
+
+            fetch(googleSheetURL, { method: 'POST', body: formData })
+            .then(response => response.json())
+            .then(data => console.log(data.result === 'success' ? 'Data sent.' : 'Error sending data.'))
+            .catch(error => console.error('Fetch error:', error));
+        }
+        
+        // Initial setup on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('maquinasStudyCompleted') === 'true') {
+                appState.studyCompleted = true;
+            }
+            updateWelcomePageUI();
+        });
+        
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
